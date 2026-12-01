@@ -1,0 +1,1064 @@
+
+<!DOCTYPE html>
+<html lang="en" dir="ltr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<meta name="theme-color" content="#101827">
+<title>Web Maker | Technical Architecture Assessment</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=Cairo:wght@400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root{
+--bg:#f3f6fb;
+--surface:#ffffff;
+--surface2:#f7f9fc;
+--text:#172334;
+--muted:#66758a;
+--primary:#176b87;
+--primary2:#123b5d;
+--border:#e3e9f0;
+--shadow:0 12px 35px rgba(16,40,65,.07);
+--sidebar:#101d2d;
+--sidebar-text:#d8e3ef;
+--accent:#d3a85c;
+}
+body.dark{
+--bg:#0c1420;
+--surface:#131f2e;
+--surface2:#19283a;
+--text:#e7eef7;
+--muted:#a0b0c3;
+--primary:#5db6d0;
+--primary2:#86cbe0;
+--border:#29394b;
+--shadow:0 12px 35px rgba(0,0,0,.2);
+--sidebar:#080f19;
+--sidebar-text:#d8e3ef;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:100px}
+body{
+margin:0;background:var(--bg);color:var(--text);
+font-family:Inter,Cairo,sans-serif;line-height:1.75;
+transition:background .25s,color .25s
+}
+body[dir="rtl"]{font-family:Cairo,Inter,sans-serif}
+button,input{font:inherit}
+button{cursor:pointer}
+.topbar{
+position:fixed;top:0;left:0;right:0;height:68px;
+z-index:1000;background:var(--surface);
+border-bottom:1px solid var(--border);
+display:flex;align-items:center;justify-content:space-between;
+padding:0 25px;box-shadow:0 3px 15px rgba(0,0,0,.025)
+}
+.brand{display:flex;align-items:center;gap:12px;font-weight:800;letter-spacing:.5px}
+.brand-icon{
+width:38px;height:38px;border-radius:11px;
+background:linear-gradient(135deg,#176b87,#123b5d);
+color:#fff;display:grid;place-items:center;font-size:17px
+}
+.brand small{display:block;color:var(--muted);font-size:10px;font-weight:500;letter-spacing:1.5px}
+.actions{display:flex;gap:9px;align-items:center}
+.tool-btn{
+border:1px solid var(--border);background:var(--surface2);
+color:var(--text);border-radius:9px;padding:8px 12px;
+font-size:12px;font-weight:700;transition:.2s
+}
+.tool-btn:hover{border-color:var(--primary);color:var(--primary)}
+.layout{display:flex;padding-top:68px;min-height:100vh}
+.sidebar{
+position:fixed;top:68px;bottom:0;width:280px;
+background:var(--sidebar);color:var(--sidebar-text);
+padding:25px 17px;overflow-y:auto;z-index:100;
+transition:transform .3s
+}
+.sidebar-heading{
+font-size:10px;letter-spacing:2px;color:#8fa5ba;
+font-weight:800;padding:12px 12px
+}
+.nav-link{
+display:flex;align-items:center;gap:12px;
+padding:10px 12px;margin:3px 0;border-radius:8px;
+font-size:12px;color:#b9c9d9;text-decoration:none;
+transition:.2s;border-left:3px solid transparent
+}
+body[dir="rtl"] .nav-link{border-left:0;border-right:3px solid transparent}
+.nav-link:hover,.nav-link.active{
+background:rgba(73,165,194,.15);color:#fff;border-left-color:#58b6d0
+}
+body[dir="rtl"] .nav-link:hover,
+body[dir="rtl"] .nav-link.active{border-left:0;border-right-color:#58b6d0}
+.nav-number{font-size:10px;color:#7892a8;min-width:20px}
+.main{margin-left:280px;width:calc(100% - 280px);padding:35px 5% 70px}
+body[dir="rtl"] .sidebar{right:0;left:auto}
+body[dir="rtl"] .main{margin-left:0;margin-right:280px}
+.hero{
+position:relative;overflow:hidden;border-radius:22px;
+padding:65px 55px;background:linear-gradient(125deg,#10253d,#123f60 65%,#176b87);
+color:white;box-shadow:var(--shadow);margin-bottom:30px
+}
+.hero:after{
+content:"";position:absolute;width:420px;height:420px;border-radius:50%;
+border:1px solid rgba(255,255,255,.12);right:-100px;top:-190px;
+box-shadow:0 0 0 40px rgba(255,255,255,.025),0 0 0 85px rgba(255,255,255,.02)
+}
+.hero-tag{color:#8ed4e5;font-size:11px;font-weight:800;letter-spacing:2px}
+.hero h1{font-size:clamp(38px,5vw,65px);line-height:1.12;margin:15px 0}
+.hero h2{font-size:clamp(19px,2.5vw,28px);font-weight:500;max-width:780px;line-height:1.4;margin:0 0 20px}
+.hero p{color:#d3e1ed;max-width:750px;font-size:14px}
+.hero-meta{display:flex;gap:12px;flex-wrap:wrap;margin-top:30px}
+.hero-meta span{
+border:1px solid rgba(255,255,255,.2);background:rgba(255,255,255,.08);
+padding:8px 13px;border-radius:7px;font-size:11px
+}
+.hero-line{width:65px;height:4px;background:var(--accent);margin:24px 0}
+.document-card{
+background:var(--surface);border:1px solid var(--border);
+border-radius:15px;padding:27px;margin-bottom:24px;box-shadow:var(--shadow)
+}
+.document-card h2{
+font-size:24px;color:var(--primary2);margin:0 0 19px;
+display:flex;align-items:center;gap:12px;line-height:1.4
+}
+body.dark .document-card h2{color:var(--primary)}
+.section-number{
+width:36px;height:36px;flex-shrink:0;border-radius:10px;
+background:rgba(23,107,135,.11);color:var(--primary);
+display:grid;place-items:center;font-size:13px;font-weight:800
+}
+.document-card h3{font-size:16px;margin:23px 0 9px;color:var(--primary)}
+p{font-size:13px;margin:8px 0 13px}
+ul,ol{padding-left:23px;font-size:13px}
+body[dir="rtl"] ul,body[dir="rtl"] ol{padding-left:0;padding-right:23px}
+li{margin:6px 0}
+strong{color:var(--primary2)}
+body.dark strong{color:var(--primary)}
+table{width:100%;border-collapse:collapse;margin:18px 0;font-size:12px}
+th{background:#123b5d;color:#fff;text-align:left;padding:12px}
+body[dir="rtl"] th{text-align:right}
+td{padding:11px 12px;border-bottom:1px solid var(--border);vertical-align:top}
+tr:nth-child(even) td{background:var(--surface2)}
+.table-wrap{overflow-x:auto}
+.callout{
+border-left:4px solid var(--primary);background:rgba(23,107,135,.08);
+padding:17px 19px;border-radius:0 10px 10px 0;margin:20px 0
+}
+body[dir="rtl"] .callout{border-left:0;border-right:4px solid var(--primary);border-radius:10px 0 0 10px}
+.callout strong{display:block;margin-bottom:5px}
+.flow{
+display:flex;flex-direction:column;align-items:center;gap:8px;
+padding:20px;background:var(--surface2);border:1px solid var(--border);
+border-radius:13px;margin:20px 0
+}
+.flow-node{
+width:min(100%,510px);text-align:center;padding:14px;
+background:var(--surface);border:1px solid var(--border);
+border-radius:9px;font-size:12px;font-weight:700
+}
+.flow-node.primary{background:#123b5d;color:white;border-color:#123b5d}
+.flow-node small{display:block;font-weight:400;opacity:.8}
+.flow-arrow{color:var(--primary);font-size:21px;line-height:1}
+.two-col{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:15px;margin:18px 0}
+.mini-card{
+padding:17px;background:var(--surface2);border:1px solid var(--border);
+border-radius:11px
+}
+.mini-card h4{font-size:13px;color:var(--primary);margin:0 0 8px}
+.mini-card p{margin:0;font-size:12px}
+.badge{
+display:inline-block;background:rgba(23,107,135,.1);
+color:var(--primary);padding:4px 9px;border-radius:5px;
+font-size:10px;font-weight:800;margin:3px
+}
+.footer{
+text-align:center;margin-top:45px;padding:40px 15px;
+background:var(--surface);border:1px solid var(--border);
+border-radius:15px
+}
+.footer .signature{
+font-size:23px;font-weight:800;color:var(--primary2);margin-top:10px
+}
+body.dark .footer .signature{color:var(--primary)}
+.footer p{color:var(--muted)}
+.search-box{
+width:230px;padding:8px 12px;border:1px solid var(--border);
+border-radius:8px;background:var(--surface2);color:var(--text);font-size:12px
+}
+.progress{
+position:fixed;top:68px;left:0;height:3px;background:var(--accent);
+width:0;z-index:1100;transition:width .1s
+}
+.menu-btn{display:none}
+.no-results{text-align:center;padding:35px;color:var(--muted);display:none}
+.lang-en,.lang-ar{display:block}
+body:not(.show-ar) .lang-ar{display:none}
+body.show-ar .lang-en{display:none}
+body.show-ar .lang-ar{display:block}
+body.show-ar .hero{text-align:right}
+body.show-ar .document-card{text-align:right}
+body.show-ar .flow-node{text-align:center}
+body.show-ar table{direction:rtl}
+body.show-ar .hero:after{right:auto;left:-100px}
+@media(max-width:1050px){
+.sidebar{transform:translateX(-100%)}
+body[dir="rtl"] .sidebar{transform:translateX(100%)}
+.sidebar.open{transform:translateX(0)}
+.main{margin:0!important;width:100%;padding:25px 4% 60px}
+.menu-btn{display:block}
+.search-box{width:155px}
+}
+@media(max-width:650px){
+.topbar{padding:0 12px;height:62px}
+.layout{padding-top:62px}
+.sidebar{top:62px}
+.progress{top:62px}
+.brand{font-size:12px;gap:7px}
+.brand-icon{width:32px;height:32px}
+.brand small{font-size:8px}
+.actions{gap:5px}
+.tool-btn{padding:7px 8px;font-size:10px}
+.search-box{display:none}
+.hero{padding:42px 25px;border-radius:14px}
+.hero h1{font-size:38px}
+.document-card{padding:19px 15px}
+.document-card h2{font-size:20px}
+.two-col{grid-template-columns:1fr}
+table{min-width:570px}
+}
+@media print{
+.topbar,.sidebar,.progress,.actions{display:none!important}
+.layout{padding:0}
+.main{margin:0!important;width:100%;padding:0}
+body{background:white;color:#172334}
+.document-card{box-shadow:none;break-inside:avoid;border:1px solid #ddd}
+.hero{print-color-adjust:exact;-webkit-print-color-adjust:exact}
+.lang-en,.lang-ar{display:block!important}
+body.show-ar .lang-en{display:block!important}
+body.show-ar .lang-ar{display:block!important}
+}
+</style>
+</head>
+<body>
+<div class="progress" id="progress"></div>
+
+<header class="topbar">
+  <div class="brand">
+    <button class="tool-btn menu-btn" onclick="toggleMenu()">☰</button>
+    <div class="brand-icon">WM</div>
+    <div>WEB MAKER<small>TECHNICAL ASSESSMENT</small></div>
+  </div>
+  <div class="actions">
+    <input class="search-box" id="search" placeholder="Search report..." oninput="searchReport()">
+    <button class="tool-btn" onclick="toggleLanguage()" id="languageButton">العربية</button>
+    <button class="tool-btn" onclick="toggleTheme()" id="themeButton">☾</button>
+    <button class="tool-btn" onclick="window.print()">Print / PDF</button>
+  </div>
+</header>
+
+<div class="layout">
+<aside class="sidebar" id="sidebar">
+  <div class="sidebar-heading">
+    <span class="lang-en">REPORT NAVIGATION</span>
+    <span class="lang-ar">التنقل داخل التقرير</span>
+  </div>
+  <nav id="navigation">
+    <a class="nav-link active" href="#executive"><span class="nav-number">01</span><span class="lang-en">Executive Summary</span><span class="lang-ar">الملخص التنفيذي</span></a>
+    <a class="nav-link" href="#concept"><span class="nav-number">02</span><span class="lang-en">Core Concept</span><span class="lang-ar">الفكرة الأساسية</span></a>
+    <a class="nav-link" href="#architecture"><span class="nav-number">03</span><span class="lang-en">System Architecture</span><span class="lang-ar">معمارية النظام</span></a>
+    <a class="nav-link" href="#frontend"><span class="nav-number">04</span><span class="lang-en">Frontend</span><span class="lang-ar">الواجهة الأمامية</span></a>
+    <a class="nav-link" href="#backend"><span class="nav-number">05</span><span class="lang-ar">الواجهة الخلفية</span><span class="lang-en">PHP Backend</span></a>
+    <a class="nav-link" href="#api"><span class="nav-number">06</span><span class="lang-en">API Communication</span><span class="lang-ar">اتصالات API</span></a>
+    <a class="nav-link" href="#ai"><span class="nav-number">07</span><span class="lang-en">AI Integration</span><span class="lang-ar">تكامل الذكاء الاصطناعي</span></a>
+    <a class="nav-link" href="#jobs"><span class="nav-number">08</span><span class="lang-en">Background Jobs</span><span class="lang-ar">المهام الخلفية</span></a>
+    <a class="nav-link" href="#projects"><span class="nav-number">09</span><span class="lang-en">Project Management</span><span class="lang-ar">إدارة المشاريع</span></a>
+    <a class="nav-link" href="#learning"><span class="nav-number">10</span><span class="lang-en">Functions & Learning</span><span class="lang-ar">المكتبة ونظام التعلم</span></a>
+    <a class="nav-link" href="#database"><span class="nav-number">11</span><span class="lang-en">Database</span><span class="lang-ar">قاعدة البيانات</span></a>
+    <a class="nav-link" href="#hosting"><span class="nav-number">12</span><span class="lang-en">Integrations & Hosting</span><span class="lang-ar">التكامل والاستضافة</span></a>
+    <a class="nav-link" href="#security"><span class="nav-number">13</span><span class="lang-en">Security</span><span class="lang-ar">الأمان والموثوقية</span></a>
+    <a class="nav-link" href="#assessment"><span class="nav-number">14</span><span class="lang-en">Strengths & Limitations</span><span class="lang-ar">نقاط القوة والتحديات</span></a>
+    <a class="nav-link" href="#improvements"><span class="nav-number">15</span><span class="lang-en">Recommendations</span><span class="lang-ar">التوصيات</span></a>
+    <a class="nav-link" href="#conclusion"><span class="nav-number">16</span><span class="lang-en">Conclusion</span><span class="lang-ar">الخلاصة</span></a>
+    <a class="nav-link" href="#verification"><span class="nav-number">17</span><span class="lang-en">Verification Notes</span><span class="lang-ar">ملاحظات التحقق</span></a>
+  </nav>
+</aside>
+
+<main class="main" id="report">
+
+<section class="hero">
+  <div class="hero-tag">ADVANCED APPLICATION ANALYSIS</div>
+  <h1>WEB MAKER</h1>
+  <h2 class="lang-en">Technical Architecture, System Workflow & AI Integration Assessment</h2>
+  <h2 class="lang-ar">تحليل المعمارية التقنية وسير عمل النظام وتكامل الذكاء الاصطناعي</h2>
+  <div class="hero-line"></div>
+  <p class="lang-en">A Full-Stack Developer's technical perspective on how the platform operates, how its components communicate, and how AI and automation support the website production lifecycle.</p>
+  <p class="lang-ar">تحليل تقني من منظور مطور Full-Stack يوضح طريقة عمل المنصة، وكيفية اتصال مكوناتها، ودور الذكاء الاصطناعي والأتمتة في دورة إنتاج المواقع الإلكترونية.</p>
+  <div class="hero-meta">
+    <span>PHP</span><span>MySQL-Oriented Architecture</span><span>JavaScript</span><span>AI & Automation</span>
+    <span>01 December 2026</span>
+  </div>
+</section>
+
+<div class="document-card">
+  <h2><span class="section-number">DOC</span><span class="lang-en">Document Information</span><span class="lang-ar">بيانات التقرير</span></h2>
+  <div class="table-wrap"><table>
+  <tr><th>Field</th><th>Details</th></tr>
+  <tr><td>Platform</td><td>Web Maker – AI-Powered Website Production Platform</td></tr>
+  <tr><td>Assessment Perspective</td><td>Full-Stack Developer – AI & Automation (PHP/MySQL)</td></tr>
+  <tr><td>Document Type</td><td>Technical Analysis & Architecture Assessment</td></tr>
+  <tr><td>Scope</td><td>Frontend, PHP Backend, API Communication, AI Integration, Automation, Data Management and Publishing</td></tr>
+  <tr><td>Date</td><td>01 December 2026</td></tr>
+  </table></div>
+  <p class="lang-ar"><strong>نطاق التقييم:</strong> الواجهة الأمامية، وواجهة PHP الخلفية، واتصالات API، وتكامل الذكاء الاصطناعي، والأتمتة، وإدارة البيانات، ونشر المواقع.</p>
+</div>
+
+<section class="document-card" id="executive">
+<h2><span class="section-number">01</span><span class="lang-en">Executive Summary</span><span class="lang-ar">الملخص التنفيذي</span></h2>
+<div class="lang-en">
+<p>Based on my analysis of the available Web Maker interface, application structure, and system workflows, I believe Web Maker is a custom-built AI-powered website production and management platform designed to automate a significant part of the website development lifecycle.</p>
+<p>Rather than functioning as a simple AI website generator, the platform appears to operate as an integrated production environment that manages website projects from initial business information collection through content generation, page creation, design, editing, quality review, and final publishing.</p>
+<p>From a technical perspective, the system appears to be built around a PHP-based backend, supported by a browser-based frontend using HTML, CSS, and JavaScript.</p>
+<p>The identified application files include:</p>
+<ul>
+<li><code>index.php</code></li><li><code>projects.php</code></li><li><code>project.php</code></li>
+<li><code>design.php</code></li><li><code>publish.php</code></li><li><code>functions.php</code></li>
+<li><code>api.php</code></li><li><code>assets/app.js?v=49</code></li>
+</ul>
+<p>The architecture suggests that PHP handles server-side operations and application logic, while JavaScript manages user interactions, asynchronous requests, progress monitoring, and dynamic interface updates.</p>
+<p>The most interesting aspect of the platform is its apparent AI and automation workflow. It seems to combine project context, reusable functionality, external services, generated content, and automated production processes into one environment.</p>
+<div class="callout"><strong>Overall Technical Interpretation</strong>Web Maker is not simply generating website code. It is attempting to automate and manage the complete website production workflow through a centralized application.</div>
+</div>
+<div class="lang-ar">
+<p>بناءً على تحليلي للواجهة المتاحة لنظام Web Maker، وهيكل التطبيق، وسير العمل الظاهر، أعتقد أن Web Maker عبارة عن منصة مخصصة لإنتاج وإدارة المواقع الإلكترونية باستخدام الذكاء الاصطناعي، وتهدف إلى أتمتة جزء كبير من دورة تطوير المواقع.</p>
+<p>بدلاً من العمل كأداة بسيطة لإنشاء المواقع باستخدام الذكاء الاصطناعي، تبدو المنصة كبيئة إنتاج متكاملة تدير مشاريع المواقع بداية من جمع معلومات النشاط التجاري، مرورًا بإنشاء المحتوى والصفحات والتصميم والتحرير ومراجعة الجودة، وصولًا إلى النشر النهائي.</p>
+<p>من الناحية التقنية، يبدو أن النظام يعتمد على Backend مبني باستخدام PHP، مع واجهة Frontend تعمل داخل المتصفح باستخدام HTML وCSS وJavaScript.</p>
+<p>تشمل ملفات التطبيق التي تم تحديدها:</p>
+<ul>
+<li><code>index.php</code></li><li><code>projects.php</code></li><li><code>project.php</code></li>
+<li><code>design.php</code></li><li><code>publish.php</code></li><li><code>functions.php</code></li>
+<li><code>api.php</code></li><li><code>assets/app.js?v=49</code></li>
+</ul>
+<p>تشير المعمارية إلى أن PHP مسؤول عن العمليات الخلفية ومنطق التطبيق، بينما يتولى JavaScript تفاعلات المستخدم والطلبات غير المتزامنة ومتابعة تقدم العمليات وتحديث الواجهة بشكل ديناميكي.</p>
+<p>أهم ما يميز المنصة هو سير العمل المرتبط بالذكاء الاصطناعي والأتمتة؛ إذ يبدو أنها تجمع سياق المشروع والوظائف القابلة لإعادة الاستخدام والخدمات الخارجية والمحتوى المُنشأ والعمليات الآلية داخل بيئة واحدة.</p>
+<div class="callout"><strong>التفسير التقني العام</strong>Web Maker لا يقتصر على إنشاء كود المواقع، بل يحاول أتمتة وإدارة دورة إنتاج الموقع بالكامل من خلال تطبيق مركزي.</div>
+</div>
+</section>
+
+<section class="document-card" id="concept">
+<h2><span class="section-number">02</span><span class="lang-en">Understanding the Platform's Core Concept</span><span class="lang-ar">فهم الفكرة الأساسية للمنصة</span></h2>
+<div class="lang-en">
+<p>I understand Web Maker as a project-oriented website production system.</p>
+<p>Each website is treated as an independent project with its own information, pages, design configuration, generated content, assets, functions, and publishing status.</p>
+<p>The expected workflow is:</p>
+<ol>
+<li>Create a new website project.</li><li>Collect business information and project requirements.</li>
+<li>Analyze the business information.</li><li>Generate the website structure and page requirements.</li>
+<li>Generate website content.</li><li>Create the visual design and page layouts.</li>
+<li>Select, generate, or reuse images and other assets.</li><li>Allow editing and customization.</li>
+<li>Review and approve the generated pages.</li><li>Publish or export the completed website.</li>
+<li>Maintain project history and reusable resources.</li>
+</ol>
+<p>This approach makes the platform more than a traditional website builder. It acts as a workflow management system that coordinates multiple development and AI-assisted operations.</p>
+</div>
+<div class="lang-ar">
+<p>أفهم Web Maker على أنها منصة لإنتاج المواقع تعتمد على إدارة المشاريع.</p>
+<p>يتم التعامل مع كل موقع باعتباره مشروعًا مستقلًا له بياناته وصفحاته وإعدادات التصميم والمحتوى المُنشأ والملفات والوظائف وحالة النشر الخاصة به.</p>
+<p>سير العمل المتوقع:</p>
+<ol>
+<li>إنشاء مشروع موقع جديد.</li><li>جمع معلومات النشاط التجاري ومتطلبات المشروع.</li>
+<li>تحليل معلومات النشاط.</li><li>إنشاء هيكل الموقع ومتطلبات الصفحات.</li>
+<li>إنشاء محتوى الموقع.</li><li>إنشاء التصميم المرئي وتخطيطات الصفحات.</li>
+<li>اختيار الصور والملفات أو إنشاؤها أو إعادة استخدامها.</li><li>إتاحة التحرير والتخصيص.</li>
+<li>مراجعة الصفحات المُنشأة واعتمادها.</li><li>نشر الموقع المكتمل أو تصديره.</li>
+<li>الاحتفاظ بسجل المشروع والموارد القابلة لإعادة الاستخدام.</li>
+</ol>
+<p>هذا الأسلوب يجعل المنصة أكثر من مجرد Website Builder تقليدي؛ فهي تعمل كنظام لإدارة سير العمل وتنسيق عمليات التطوير والعمليات المدعومة بالذكاء الاصطناعي.</p>
+</div>
+</section>
+
+<section class="document-card" id="architecture">
+<h2><span class="section-number">03</span><span class="lang-en">High-Level Technical Architecture</span><span class="lang-ar">المعمارية التقنية العامة</span></h2>
+<div class="lang-en">
+<p>Based on the available information, I would divide the platform into five main technical layers.</p>
+<div class="table-wrap"><table>
+<tr><th>Layer</th><th>Main Responsibility</th><th>Expected Technology</th></tr>
+<tr><td>Frontend</td><td>Interface, forms, editors, project navigation, progress indicators</td><td>HTML, CSS, JavaScript</td></tr>
+<tr><td>Backend</td><td>Business logic, authentication, project management, workflow execution</td><td>PHP</td></tr>
+<tr><td>API Layer</td><td>Communication between frontend, backend, and external services</td><td>PHP API endpoints</td></tr>
+<tr><td>AI & Automation</td><td>Content generation, business analysis, design assistance, automated tasks</td><td>External AI APIs or configured AI services</td></tr>
+<tr><td>Data & Storage</td><td>Projects, pages, users, assets, versions, and task information</td><td>Relational database and filesystem</td></tr>
+</table></div>
+<p><strong>Expected communication flow:</strong></p>
+</div>
+<div class="lang-ar">
+<p>بناءً على المعلومات المتاحة، أقسم المنصة إلى خمس طبقات تقنية أساسية.</p>
+<div class="table-wrap"><table>
+<tr><th>الطبقة</th><th>المسؤولية الأساسية</th><th>التقنية المتوقعة</th></tr>
+<tr><td>Frontend</td><td>الواجهة والنماذج والمحررات والتنقل ومؤشرات التقدم</td><td>HTML وCSS وJavaScript</td></tr>
+<tr><td>Backend</td><td>منطق العمل والمصادقة وإدارة المشاريع وتنفيذ سير العمل</td><td>PHP</td></tr>
+<tr><td>API Layer</td><td>الاتصال بين الواجهة الأمامية والخلفية والخدمات الخارجية</td><td>PHP API Endpoints</td></tr>
+<tr><td>AI & Automation</td><td>إنشاء المحتوى وتحليل النشاط والمساعدة في التصميم والمهام الآلية</td><td>خدمات AI أو واجهات AI خارجية</td></tr>
+<tr><td>Data & Storage</td><td>المشاريع والصفحات والمستخدمون والملفات والإصدارات والمهام</td><td>قاعدة بيانات علائقية ونظام ملفات</td></tr>
+</table></div>
+<p><strong>تدفق الاتصال المتوقع:</strong></p>
+</div>
+<div class="flow">
+<div class="flow-node">USER / ADMIN INTERFACE<small>Browser · HTML · CSS · JavaScript</small></div>
+<div class="flow-arrow">↓</div>
+<div class="flow-node primary">PHP APPLICATION & API LAYER<small>Validation · Authentication · Business Logic · Workflow Control</small></div>
+<div class="flow-arrow">↓</div>
+<div class="two-col" style="width:100%;margin:0">
+<div class="flow-node">DATABASE & FILE STORAGE<small>Projects · Pages · Assets · History · Tasks</small></div>
+<div class="flow-node">AI & EXTERNAL SERVICES<small>AI APIs · Image Services · External Integrations</small></div>
+</div>
+<div class="flow-arrow">↓</div>
+<div class="flow-node primary">RESULT PROCESSING & PROJECT UPDATES<small>Save Results · Update Status · Return Responses</small></div>
+</div>
+<div class="lang-en">
+<p>This is a conceptual representation of the architecture, not a verified source-code call graph.</p>
+</div>
+<div class="lang-ar">
+<p>هذا رسم تصوري للمعمارية، وليس مخططًا مؤكدًا لاستدعاءات الملفات داخل الكود المصدري.</p>
+</div>
+</section>
+
+<section class="document-card" id="frontend">
+<h2><span class="section-number">04</span><span class="lang-en">Frontend Architecture</span><span class="lang-ar">معمارية الواجهة الأمامية</span></h2>
+<div class="lang-en">
+<h3>Identified Technologies</h3>
+<ul><li>HTML5 for page structure.</li><li>CSS3 for interface styling and layout.</li><li>JavaScript for interactive operations.</li><li>PHP-rendered application pages.</li><li>Google Fonts for typography.</li></ul>
+<p>The identified JavaScript file is <code>assets/app.js?v=49</code>.</p>
+<p>I believe this file plays an important role in controlling the dynamic behavior of the application.</p>
+<h3>Expected JavaScript Responsibilities</h3>
+<ul>
+<li>User interactions and form submissions.</li>
+<li>Project creation and management actions.</li>
+<li>Sending asynchronous requests to PHP endpoints.</li>
+<li>Receiving API responses.</li>
+<li>Updating interface elements without full-page reloads.</li>
+<li>Displaying loading indicators and operation results.</li>
+<li>Monitoring long-running operations.</li>
+<li>Refreshing project information after completed actions.</li>
+</ul>
+<p>The observed workflow also indicates periodic status checks at approximately three-second intervals for certain operations.</p>
+<p>This suggests that the frontend communicates with the backend to monitor the progress of operations that may take longer than a normal HTTP request.</p>
+<p><strong>My technical interpretation:</strong> The JavaScript layer acts as the communication and interaction layer between the user and the PHP application.</p>
+</div>
+<div class="lang-ar">
+<h3>التقنيات التي تم تحديدها</h3>
+<ul><li>HTML5 لبناء هيكل الصفحات.</li><li>CSS3 لتنسيق الواجهة والتخطيطات.</li><li>JavaScript لتنفيذ العمليات التفاعلية.</li><li>صفحات تطبيق يتم تقديمها باستخدام PHP.</li><li>Google Fonts للخطوط.</li></ul>
+<p>ملف JavaScript الذي تم تحديده هو <code>assets/app.js?v=49</code>.</p>
+<p>أعتقد أن هذا الملف يلعب دورًا مهمًا في التحكم في السلوك الديناميكي للتطبيق.</p>
+<h3>المسؤوليات المتوقعة لـ JavaScript</h3>
+<ul>
+<li>تفاعلات المستخدم وإرسال النماذج.</li><li>عمليات إنشاء المشاريع وإدارتها.</li>
+<li>إرسال طلبات غير متزامنة إلى PHP Endpoints.</li><li>استقبال استجابات API.</li>
+<li>تحديث عناصر الواجهة دون إعادة تحميل الصفحة بالكامل.</li>
+<li>عرض مؤشرات التحميل ونتائج العمليات.</li><li>متابعة العمليات طويلة التنفيذ.</li>
+<li>تحديث بيانات المشروع بعد اكتمال العمليات.</li>
+</ul>
+<p>يشير سير العمل الذي تمت ملاحظته أيضًا إلى إجراء فحوصات دورية لحالة بعض العمليات بفاصل زمني يقارب ثلاث ثوانٍ.</p>
+<p>يشير ذلك إلى أن الواجهة الأمامية تتواصل مع الخادم لمتابعة تقدم العمليات التي قد تستغرق وقتًا أطول من طلب HTTP عادي.</p>
+<p><strong>تفسيري التقني:</strong> تعمل طبقة JavaScript كطبقة الاتصال والتفاعل بين المستخدم وتطبيق PHP.</p>
+</div>
+</section>
+
+<section class="document-card" id="backend">
+<h2><span class="section-number">05</span><span class="lang-en">PHP Backend Architecture</span><span class="lang-ar">معمارية PHP Backend</span></h2>
+<div class="lang-en">
+<p>The backend appears to be the central component responsible for managing the platform's business logic and coordinating its different operations.</p>
+<p>The identified PHP files suggest a page-oriented application structure.</p>
+</div>
+<div class="lang-ar">
+<p>تبدو الواجهة الخلفية هي المكون المركزي المسؤول عن إدارة منطق العمل وتنسيق العمليات المختلفة داخل المنصة.</p>
+<p>تشير ملفات PHP التي تم تحديدها إلى هيكل تطبيق يعتمد على صفحات PHP متعددة.</p>
+</div>
+<div class="table-wrap"><table>
+<tr><th>File</th><th>Apparent Responsibility</th></tr>
+<tr><td><code>index.php</code></td><td>Main application entry point or dashboard</td></tr>
+<tr><td><code>projects.php</code></td><td>Project listing and project management</td></tr>
+<tr><td><code>project.php</code></td><td>Individual project operations and information</td></tr>
+<tr><td><code>design.php</code></td><td>Design-related operations and page customization</td></tr>
+<tr><td><code>publish.php</code></td><td>Website publishing and deployment workflow</td></tr>
+<tr><td><code>functions.php</code></td><td>Shared PHP functions and reusable backend logic</td></tr>
+<tr><td><code>api.php</code></td><td>API requests and communication between frontend and backend</td></tr>
+</table></div>
+<div class="lang-en">
+<p>The exact responsibilities of each file require source-code verification, but their names provide a useful indication of the application's organization.</p>
+<h3>How I Think the Backend Works</h3>
+<ol>
+<li>Receives the request.</li><li>Identifies the requested operation.</li>
+<li>Validates the user session and permissions.</li><li>Validates the submitted data.</li>
+<li>Loads the required project information.</li><li>Executes the requested operation.</li>
+<li>Communicates with external services when necessary.</li><li>Saves the results.</li>
+<li>Returns a response to the frontend.</li>
+</ol>
+</div>
+<div class="lang-ar">
+<p>تحتاج المسؤوليات الدقيقة لكل ملف إلى فحص الكود المصدري، لكن أسماء الملفات تقدم مؤشرًا مفيدًا على تنظيم التطبيق.</p>
+<h3>كيف أعتقد أن Backend يعمل</h3>
+<ol>
+<li>استقبال الطلب.</li><li>تحديد العملية المطلوبة.</li>
+<li>التحقق من جلسة المستخدم والصلاحيات.</li><li>التحقق من البيانات المرسلة.</li>
+<li>تحميل معلومات المشروع المطلوبة.</li><li>تنفيذ العملية المطلوبة.</li>
+<li>التواصل مع الخدمات الخارجية عند الحاجة.</li><li>حفظ النتائج.</li>
+<li>إرجاع استجابة إلى الواجهة الأمامية.</li>
+</ol>
+</div>
+</section>
+
+<section class="document-card" id="api">
+<h2><span class="section-number">06</span><span class="lang-en">API Communication Architecture</span><span class="lang-ar">معمارية الاتصال عبر API</span></h2>
+<div class="lang-en">
+<p>One of the most important parts of Web Maker is the communication between the frontend, PHP backend, and external services.</p>
+<p>The identified <code>api.php</code> file suggests that the application has a central API or action-handling entry point.</p>
+<p>I believe the system follows a communication pattern similar to:</p>
+<div class="callout"><strong>Frontend → PHP API → Internal Processing → Database / External APIs → PHP Response → Frontend</strong></div>
+<h3>Example: AI Website Generation Request</h3>
+</div>
+<div class="lang-ar">
+<p>يُعد الاتصال بين Frontend وPHP Backend والخدمات الخارجية أحد أهم أجزاء Web Maker.</p>
+<p>يشير وجود الملف <code>api.php</code> إلى أن التطبيق يحتوي على نقطة مركزية لاستقبال طلبات API أو تنفيذ العمليات.</p>
+<p>أعتقد أن النظام يتبع نمط اتصال مشابهًا للتالي:</p>
+<div class="callout"><strong>Frontend → PHP API → المعالجة الداخلية → Database / External APIs → استجابة PHP → Frontend</strong></div>
+<h3>مثال: طلب إنشاء صفحة باستخدام الذكاء الاصطناعي</h3>
+</div>
+<div class="table-wrap"><table>
+<tr><th>Step</th><th>Component</th><th>Operation</th></tr>
+<tr><td>1</td><td>Frontend</td><td>User selects a project and requests page generation.</td></tr>
+<tr><td>2</td><td>JavaScript</td><td>Sends the request to the PHP application.</td></tr>
+<tr><td>3</td><td>PHP API</td><td>Validates the request and user permissions.</td></tr>
+<tr><td>4</td><td>Backend Logic</td><td>Retrieves project information and relevant context.</td></tr>
+<tr><td>5</td><td>AI Integration</td><td>Sends the required context to the configured AI service.</td></tr>
+<tr><td>6</td><td>Processing</td><td>Receives and processes the generated output.</td></tr>
+<tr><td>7</td><td>Database</td><td>Saves the generated page or its associated data.</td></tr>
+<tr><td>8</td><td>API Response</td><td>Returns the result or task status.</td></tr>
+<tr><td>9</td><td>Frontend</td><td>Displays the result and updates the project interface.</td></tr>
+</table></div>
+<div class="lang-en">
+<p>This is the likely logical workflow. The exact endpoint names, request payloads, response formats, and AI provider cannot be established from the available information.</p>
+<h3>API Architecture Considerations</h3>
+<ul>
+<li>Consistent request and response structures.</li><li>Secure server-side authentication.</li>
+<li>CSRF validation for state-changing requests.</li><li>Input validation and sanitization.</li>
+<li>Standardized error handling.</li><li>API request logging.</li>
+<li>Timeouts and retry mechanisms.</li><li>Protection against duplicate operations.</li>
+</ul>
+<p>The API layer is particularly important because it connects almost every major system component.</p>
+</div>
+<div class="lang-ar">
+<p>هذا هو سير العمل المنطقي المتوقع. لا يمكن تحديد أسماء Endpoints الفعلية أو البيانات المرسلة أو شكل الاستجابات أو مزود الذكاء الاصطناعي من المعلومات المتاحة.</p>
+<h3>اعتبارات معمارية API</h3>
+<ul>
+<li>توحيد شكل الطلبات والاستجابات.</li><li>تنفيذ المصادقة بشكل آمن على الخادم.</li>
+<li>التحقق من CSRF في الطلبات التي تغير البيانات.</li><li>التحقق من المدخلات وتنقيتها.</li>
+<li>توحيد معالجة الأخطاء.</li><li>تسجيل طلبات API.</li>
+<li>تحديد مهلات زمنية وآليات إعادة المحاولة.</li><li>الحماية من تنفيذ العمليات المكررة.</li>
+</ul>
+<p>تُعد طبقة API مهمة بشكل خاص لأنها تربط معظم مكونات النظام الرئيسية.</p>
+</div>
+</section>
+
+<section class="document-card" id="ai">
+<h2><span class="section-number">07</span><span class="lang-en">AI Integration Architecture</span><span class="lang-ar">معمارية تكامل الذكاء الاصطناعي</span></h2>
+<div class="lang-en">
+<p>AI appears to be one of the core components of Web Maker.</p>
+<p>However, I would not describe the platform as a single AI integration. Its workflow suggests multiple AI-assisted operations that contribute to the final website.</p>
+<h3>Expected AI Capabilities</h3>
+<div class="mini-card"><h4>1. Business Information Analysis</h4><p>The system processes business information and identifies business type, services and products, target audience, business requirements, website objectives, and required pages and content.</p></div>
+<div class="mini-card"><h4>2. Website Structure Generation</h4><p>Based on the extracted information, the system can determine the required website structure, including Homepage, About Us, Services, Products, Contact, and other business-specific pages.</p></div>
+<div class="mini-card"><h4>3. Content Generation</h4><p>AI can assist with generating page titles, headings and descriptions, marketing content, service descriptions, calls to action, SEO titles and meta descriptions.</p></div>
+<div class="mini-card"><h4>4. Design Assistance</h4><p>AI-assisted design operations may help determine layout structures, section organization, typography direction, color combinations, visual hierarchy, and page-specific design requirements.</p></div>
+<div class="mini-card"><h4>5. Image Processing and Selection</h4><p>The platform's image-related workflow appears to support selecting, reusing, or generating visual assets.</p></div>
+<div class="mini-card"><h4>6. Editing and Regeneration</h4><p>The platform appears to support modifying existing pages and regenerating selected content or design elements rather than requiring the entire website to be generated again.</p></div>
+<h3>Recommended AI Workflow</h3>
+</div>
+<div class="lang-ar">
+<p>يبدو أن الذكاء الاصطناعي أحد المكونات الأساسية في Web Maker.</p>
+<p>لكنني لا أصف المنصة بأنها مجرد تكامل واحد مع AI؛ فسير العمل يشير إلى وجود عدة عمليات مدعومة بالذكاء الاصطناعي تساهم في إنتاج الموقع النهائي.</p>
+<h3>قدرات الذكاء الاصطناعي المتوقعة</h3>
+<div class="mini-card"><h4>1. تحليل معلومات النشاط التجاري</h4><p>معالجة معلومات النشاط وتحديد نوع النشاط والخدمات والمنتجات والجمهور المستهدف والمتطلبات وأهداف الموقع والصفحات والمحتوى المطلوب.</p></div>
+<div class="mini-card"><h4>2. إنشاء هيكل الموقع</h4><p>تحديد هيكل الموقع المطلوب بناءً على المعلومات المستخرجة، مثل الرئيسية ومن نحن والخدمات والمنتجات والتواصل والصفحات الخاصة بالنشاط.</p></div>
+<div class="mini-card"><h4>3. إنشاء المحتوى</h4><p>المساعدة في إنشاء عناوين الصفحات والعناوين الرئيسية والوصف والمحتوى التسويقي ووصف الخدمات وأزرار الدعوة لاتخاذ إجراء وعناصر SEO.</p></div>
+<div class="mini-card"><h4>4. المساعدة في التصميم</h4><p>تحديد التخطيطات وتنظيم الأقسام واتجاهات الخطوط والألوان والتسلسل البصري ومتطلبات تصميم كل صفحة.</p></div>
+<div class="mini-card"><h4>5. معالجة الصور واختيارها</h4><p>يبدو أن سير العمل الخاص بالصور يدعم اختيار الأصول المرئية أو إعادة استخدامها أو إنشائها.</p></div>
+<div class="mini-card"><h4>6. التحرير وإعادة الإنشاء</h4><p>يبدو أن المنصة تسمح بتعديل الصفحات الموجودة وإعادة إنشاء أجزاء محددة من المحتوى أو التصميم دون الحاجة إلى إنشاء الموقع بالكامل من جديد.</p></div>
+<h3>سير عمل AI المقترح</h3>
+</div>
+<div class="flow">
+<div class="flow-node primary">1. Business Information / معلومات النشاط</div>
+<div class="flow-arrow">↓</div><div class="flow-node">2. Context Extraction / استخراج السياق</div>
+<div class="flow-arrow">↓</div><div class="flow-node">3. Website Planning / تخطيط الموقع</div>
+<div class="flow-arrow">↓</div><div class="flow-node">4. Content Generation / إنشاء المحتوى</div>
+<div class="flow-arrow">↓</div><div class="flow-node">5. Design Generation / إنشاء التصميم</div>
+<div class="flow-arrow">↓</div><div class="flow-node">6. Asset Processing / معالجة الأصول</div>
+<div class="flow-arrow">↓</div><div class="flow-node">7. Page Assembly / تجميع الصفحات</div>
+<div class="flow-arrow">↓</div><div class="flow-node">8. Quality Validation / التحقق من الجودة</div>
+<div class="flow-arrow">↓</div><div class="flow-node">9. Human Review / المراجعة البشرية</div>
+<div class="flow-arrow">↓</div><div class="flow-node primary">10. Publishing / النشر</div>
+</div>
+<div class="lang-en">
+<p>The exact AI providers, models, prompts, and orchestration technologies are not identifiable from the available evidence. I would therefore avoid assuming that the platform uses OpenAI, Gemini, Claude, or a particular open-source model.</p>
+</div>
+<div class="lang-ar">
+<p>لا يمكن تحديد مزودي AI أو النماذج أو الـ Prompts أو تقنيات Orchestration المستخدمة من الأدلة المتاحة. لذلك لا أفترض أن المنصة تستخدم OpenAI أو Gemini أو Claude أو نموذجًا مفتوح المصدر بعينه.</p>
+</div>
+</section>
+
+<section class="document-card" id="jobs">
+<h2><span class="section-number">08</span><span class="lang-en">Background Jobs and Automation</span><span class="lang-ar">المهام الخلفية والأتمتة</span></h2>
+<div class="lang-en">
+<p>An important observation is that some operations appear to be monitored through repeated status checks, approximately every three seconds.</p>
+<p>This suggests that Web Maker handles certain operations asynchronously from the user's perspective.</p>
+<p>For example, generating a complete page or processing a website project may require multiple external requests and processing steps.</p>
+<p>Instead of keeping the browser waiting for one long-running request, a suitable architecture would be:</p>
+<ol>
+<li>The frontend submits an operation.</li><li>PHP validates the request.</li>
+<li>The backend creates a task record.</li><li>The task is processed by the application or a background worker.</li>
+<li>The task status is updated.</li><li>The frontend periodically requests the latest status.</li>
+<li>The completed result is displayed.</li>
+</ol>
+<h3>Possible Background Processing Technologies</h3>
+</div>
+<div class="lang-ar">
+<p>من الملاحظات المهمة أن بعض العمليات يبدو أنها تتم متابعتها من خلال فحص متكرر للحالة بفاصل يقارب ثلاث ثوانٍ.</p>
+<p>يشير ذلك إلى أن Web Maker يتعامل مع بعض العمليات بطريقة غير متزامنة من منظور المستخدم.</p>
+<p>على سبيل المثال، قد يحتاج إنشاء صفحة كاملة أو معالجة مشروع موقع إلى عدة طلبات خارجية وخطوات معالجة.</p>
+<p>بدلًا من إبقاء المتصفح منتظرًا لطلب واحد طويل، يمكن أن تكون المعمارية المناسبة كالتالي:</p>
+<ol>
+<li>ترسل الواجهة الأمامية العملية.</li><li>يتحقق PHP من الطلب.</li>
+<li>ينشئ Backend سجلًا للمهمة.</li><li>تتم معالجة المهمة بواسطة التطبيق أو Background Worker.</li>
+<li>يتم تحديث حالة المهمة.</li><li>تطلب الواجهة الأمامية أحدث حالة بشكل دوري.</li>
+<li>يتم عرض النتيجة بعد اكتمالها.</li>
+</ol>
+<h3>تقنيات محتملة لمعالجة المهام الخلفية</h3>
+</div>
+<div class="table-wrap"><table>
+<tr><th>Technology</th><th>Potential Role</th><th>Verification</th></tr>
+<tr><td>PHP CLI</td><td>Execute background processing scripts</td><td>Not confirmed</td></tr>
+<tr><td>Cron Jobs</td><td>Schedule automated processing</td><td>Not confirmed</td></tr>
+<tr><td>Database Task Queue</td><td>Store pending and running tasks</td><td>Not confirmed</td></tr>
+<tr><td>Redis</td><td>Queue and job coordination</td><td>Not confirmed</td></tr>
+<tr><td>Dedicated Workers</td><td>Process long-running operations</td><td>Not confirmed</td></tr>
+</table></div>
+<div class="lang-en">
+<p>The existence of polling does not prove that any specific queue technology is being used.</p>
+<h3>My Recommendation</h3>
+<p>For a platform with this level of automation, I would implement a persistent job-processing system with unique task IDs, task status tracking, progress indicators, retry mechanisms, failure handling, execution logs, duplicate-task protection, and recovery after interruptions.</p>
+</div>
+<div class="lang-ar">
+<p>وجود Polling لا يثبت استخدام تقنية Queue معينة.</p>
+<h3>توصيتي</h3>
+<p>بالنسبة لمنصة بهذا المستوى من الأتمتة، أوصي بتنفيذ نظام دائم لمعالجة المهام يتضمن معرفات فريدة للمهام، وتتبع الحالة، ومؤشرات التقدم، وآليات إعادة المحاولة، ومعالجة الفشل، وسجلات التنفيذ، والحماية من تكرار المهام، وإمكانية الاستعادة بعد الانقطاع.</p>
+</div>
+</section>
+
+<section class="document-card" id="projects">
+<h2><span class="section-number">09</span><span class="lang-en">Project Management and Version Control</span><span class="lang-ar">إدارة المشاريع والتحكم في الإصدارات</span></h2>
+<div class="lang-en">
+<p>Web Maker appears to maintain individual website projects and their associated production information.</p>
+<p>A typical project data structure would include:</p>
+<ul><li>Project information.</li><li>Business profile.</li><li>Website settings.</li><li>Page definitions.</li><li>Page content.</li><li>Design configurations.</li><li>Media assets.</li><li>Generated content.</li><li>Task history.</li><li>Publishing information.</li></ul>
+<p>The available descriptions also refer to version history and editing operations.</p>
+<p>I believe this functionality is important because AI-generated websites require multiple revision cycles.</p>
+<p>A professional version-management system should preserve previous versions and allow the operator to compare changes, restore previous versions, review generated modifications, track editing history, separate drafts from approved pages, and recover from unwanted AI-generated changes.</p>
+<p>The exact version-storage mechanism has not been verified.</p>
+</div>
+<div class="lang-ar">
+<p>يبدو أن Web Maker يحتفظ بمشاريع مواقع مستقلة وبمعلومات الإنتاج المرتبطة بكل مشروع.</p>
+<p>يمكن أن يتضمن هيكل بيانات المشروع المعتاد:</p>
+<ul><li>معلومات المشروع.</li><li>ملف النشاط التجاري.</li><li>إعدادات الموقع.</li><li>تعريفات الصفحات.</li><li>محتوى الصفحات.</li><li>إعدادات التصميم.</li><li>الملفات المرئية.</li><li>المحتوى المُنشأ.</li><li>سجل المهام.</li><li>معلومات النشر.</li></ul>
+<p>تشير المعلومات المتاحة أيضًا إلى وجود سجل للإصدارات وعمليات التحرير.</p>
+<p>أرى أن هذه الوظيفة مهمة لأن المواقع التي يتم إنشاؤها بالذكاء الاصطناعي تحتاج إلى عدة دورات من المراجعة والتعديل.</p>
+<p>يجب أن يحتفظ نظام إدارة الإصدارات الاحترافي بالنسخ السابقة، وأن يسمح بمقارنة التغييرات واستعادة الإصدارات السابقة ومراجعة التعديلات المُنشأة وتتبع سجل التحرير والفصل بين المسودات والصفحات المعتمدة واستعادة التغييرات غير المرغوبة التي أنشأها AI.</p>
+<p>لم يتم التحقق من آلية تخزين الإصدارات الفعلية.</p>
+</div>
+</section>
+
+<section class="document-card" id="learning">
+<h2><span class="section-number">10</span><span class="lang-en">Functions Library and Learning System</span><span class="lang-ar">مكتبة الوظائف ونظام التعلم</span></h2>
+<div class="lang-en">
+<p>Two particularly interesting components mentioned in the available system information are the Functions Library and Learning System.</p>
+<h3>Functions Library</h3>
+<p>I understand this as a centralized collection of reusable website functionality.</p>
+<p>Instead of rebuilding common functionality for every project, the system can potentially reuse approved implementations.</p>
+<p>Examples may include contact forms, navigation components, website sections, interactive elements, reusable business features, and common integrations.</p>
+<p>A properly implemented library can reduce development time and improve consistency between projects.</p>
+<h3>Learning System</h3>
+<p>The available information includes aggregate figures such as website counts, approved pages, and reused shared photos. These figures suggest that the platform tracks accumulated production activity and shared-resource usage.</p>
+<p>My interpretation is that this information may be used to identify reusable content, approved patterns, successful page structures, and resources that can improve future production workflows.</p>
+<p>However, these statistics do not prove that the platform trains its own AI models. The learning functionality could be implemented through reusable templates, structured examples, retrieval, or prompt context.</p>
+</div>
+<div class="lang-ar">
+<p>من المكونات المثيرة للاهتمام المذكورة في معلومات النظام المتاحة: Functions Library وLearning System.</p>
+<h3>Functions Library</h3>
+<p>أفهمها على أنها مجموعة مركزية من الوظائف القابلة لإعادة الاستخدام في المواقع الإلكترونية.</p>
+<p>بدلًا من إعادة بناء الوظائف الشائعة لكل مشروع، يمكن للنظام إعادة استخدام التطبيقات التي تم اعتمادها مسبقًا.</p>
+<p>قد تشمل الأمثلة نماذج التواصل ومكونات التنقل وأقسام المواقع والعناصر التفاعلية والوظائف التجارية القابلة لإعادة الاستخدام والتكاملات الشائعة.</p>
+<p>يمكن لمكتبة يتم تنفيذها بشكل صحيح أن تقلل وقت التطوير وتحسن الاتساق بين المشاريع.</p>
+<h3>Learning System</h3>
+<p>تتضمن المعلومات المتاحة أرقامًا إجمالية مثل عدد المواقع والصفحات المعتمدة والصور المشتركة التي تمت إعادة استخدامها. وتشير هذه الأرقام إلى أن المنصة تتتبع نشاط الإنتاج المتراكم واستخدام الموارد المشتركة.</p>
+<p>تفسيري هو أن هذه المعلومات قد تُستخدم لتحديد المحتوى القابل لإعادة الاستخدام والأنماط المعتمدة وهياكل الصفحات الناجحة والموارد التي يمكن أن تحسن عمليات الإنتاج المستقبلية.</p>
+<p>لكن هذه الإحصائيات لا تثبت أن المنصة تقوم بتدريب نماذج AI خاصة بها. فقد يتم تنفيذ وظيفة التعلم باستخدام القوالب القابلة لإعادة الاستخدام أو الأمثلة المنظمة أو آليات الاسترجاع أو سياق الـ Prompt.</p>
+</div>
+<h3 class="lang-en">Available System Figures</h3>
+<h3 class="lang-ar">الأرقام المتاحة عن النظام</h3>
+<div class="two-col">
+<div class="mini-card"><h4>Total Websites / إجمالي المواقع</h4><strong style="font-size:26px">183</strong></div>
+<div class="mini-card"><h4>Published Websites / المواقع المنشورة</h4><strong style="font-size:26px">164</strong></div>
+<div class="mini-card"><h4>Business Types / أنواع الأنشطة</h4><strong style="font-size:26px">151</strong></div>
+<div class="mini-card"><h4>Approved Pages / الصفحات المعتمدة</h4><strong style="font-size:26px">2,159</strong></div>
+<div class="mini-card"><h4>First-Attempt Approved Pages / صفحات اعتُمدت من المحاولة الأولى</h4><strong style="font-size:26px">1,163</strong></div>
+<div class="mini-card"><h4>Shared Free Photos / الصور المجانية المشتركة</h4><strong style="font-size:26px">3,421</strong></div>
+<div class="mini-card"><h4>Photo Reuses / مرات إعادة استخدام الصور</h4><strong style="font-size:26px">626</strong></div>
+</div>
+</section>
+
+<section class="document-card" id="database">
+<h2><span class="section-number">11</span><span class="lang-en">Database and Data Management</span><span class="lang-ar">قاعدة البيانات وإدارة البيانات</span></h2>
+<div class="lang-en">
+<p>Considering the PHP-based architecture, a relational database such as MySQL or MariaDB would be a natural choice for storing the platform's structured information.</p>
+<p>However, the actual database engine and schema have not been confirmed.</p>
+<h3>Recommended Logical Database Structure</h3>
+</div>
+<div class="lang-ar">
+<p>بالنظر إلى المعمارية المعتمدة على PHP، فإن قاعدة بيانات علائقية مثل MySQL أو MariaDB ستكون اختيارًا طبيعيًا لتخزين المعلومات المنظمة للمنصة.</p>
+<p>ومع ذلك، لم يتم التأكد من محرك قاعدة البيانات الفعلي أو الـ Schema.</p>
+<h3>هيكل قاعدة البيانات المنطقي المقترح</h3>
+</div>
+<div class="table-wrap"><table>
+<tr><th>Table</th><th>Purpose</th></tr>
+<tr><td><code>users</code></td><td>User accounts and authentication information</td></tr>
+<tr><td><code>projects</code></td><td>Website projects and project settings</td></tr>
+<tr><td><code>project_pages</code></td><td>Website pages and their content</td></tr>
+<tr><td><code>page_versions</code></td><td>Page revision history</td></tr>
+<tr><td><code>project_assets</code></td><td>Images, files and other media</td></tr>
+<tr><td><code>ai_tasks</code></td><td>AI and automation task records</td></tr>
+<tr><td><code>ai_logs</code></td><td>AI execution metadata and errors</td></tr>
+<tr><td><code>functions_library</code></td><td>Reusable functionality</td></tr>
+<tr><td><code>project_functions</code></td><td>Functions assigned to projects</td></tr>
+<tr><td><code>publishing_logs</code></td><td>Deployment operations and results</td></tr>
+<tr><td><code>activity_logs</code></td><td>User and system activity</td></tr>
+</table></div>
+<div class="lang-en">
+<p>This is a proposed data model, not an extracted database schema.</p>
+<h3>Database Responsibilities</h3>
+<p>The database should maintain relationships between projects, pages, users, generated content, reusable functions, and publishing operations.</p>
+<p>It should also provide reliable storage for task status and project history.</p>
+<p>For a platform that performs multiple automated operations, maintaining consistent project state is especially important.</p>
+</div>
+<div class="lang-ar">
+<p>هذا نموذج بيانات مقترح، وليس مخطط قاعدة بيانات تم استخراجه من النظام.</p>
+<h3>مسؤوليات قاعدة البيانات</h3>
+<p>يجب أن تحافظ قاعدة البيانات على العلاقات بين المشاريع والصفحات والمستخدمين والمحتوى المُنشأ والوظائف القابلة لإعادة الاستخدام وعمليات النشر.</p>
+<p>كما يجب أن توفر تخزينًا موثوقًا لحالة المهام وسجل المشروع.</p>
+<p>بالنسبة لمنصة تنفذ عدة عمليات آلية، فإن الحفاظ على اتساق حالة المشروع يُعد أمرًا بالغ الأهمية.</p>
+</div>
+</section>
+
+<section class="document-card" id="hosting">
+<h2><span class="section-number">12</span><span class="lang-en">External Integrations and Hosting</span><span class="lang-ar">التكاملات الخارجية والاستضافة</span></h2>
+<div class="lang-en">
+<p>The available information indicates an external Group Monitoring integration associated with:</p>
+<p><code>v2.msgroupmonitoring.com</code></p>
+<p>This suggests that Web Maker communicates with an external service as part of at least one workflow.</p>
+<p>The exact API endpoint, authentication mechanism, request parameters, and response structure are not currently available.</p>
+<p>A PHP application would commonly use cURL or another HTTP client to communicate with external services, but the actual implementation must be verified.</p>
+<h3>Hosting and Publishing</h3>
+<p>The available workflow also references cPanel and website publishing.</p>
+<p>I understand that the platform is intended to support publishing or transferring completed website projects into a hosting environment.</p>
+<p>A typical deployment workflow would involve:</p>
+<ol>
+<li>Preparing the generated website files.</li><li>Validating the project structure.</li>
+<li>Packaging the website if necessary.</li><li>Transferring files to the target hosting account.</li>
+<li>Applying the required configuration.</li><li>Verifying the published website.</li>
+<li>Providing access or handing over the website to the client.</li>
+</ol>
+<p>The platform also appears to support ZIP export.</p>
+<p>The exact publishing mechanism is unknown. It may involve a hosting API, FTP/SFTP, SSH, file transfer, or another deployment method.</p>
+<p>The domain <code>mswebmanager.com</code> was previously resolved to <code>65.108.42.25</code> in a user-provided DNS lookup. This is a DNS observation only. An IP address alone does not identify the operating system, web server, PHP version, database engine, hosting provider or application deployment method.</p>
+</div>
+<div class="lang-ar">
+<p>تشير المعلومات المتاحة إلى وجود تكامل خارجي مع Group Monitoring مرتبط بالنطاق:</p>
+<p><code>v2.msgroupmonitoring.com</code></p>
+<p>يشير ذلك إلى أن Web Maker يتواصل مع خدمة خارجية ضمن عملية واحدة على الأقل من عمليات النظام.</p>
+<p>لا تتوفر حاليًا معلومات عن مسار API الفعلي أو آلية المصادقة أو معاملات الطلب أو هيكل الاستجابة.</p>
+<p>من الشائع أن يستخدم تطبيق PHP مكتبة cURL أو عميل HTTP آخر للتواصل مع الخدمات الخارجية، لكن يجب التحقق من التنفيذ الفعلي.</p>
+<h3>الاستضافة والنشر</h3>
+<p>يشير سير العمل المتاح أيضًا إلى cPanel وعمليات نشر المواقع.</p>
+<p>أفهم أن المنصة تهدف إلى دعم نشر مشاريع المواقع المكتملة أو نقلها إلى بيئة استضافة.</p>
+<p>قد تتضمن عملية النشر المعتادة:</p>
+<ol>
+<li>تجهيز ملفات الموقع المُنشأ.</li><li>التحقق من هيكل المشروع.</li>
+<li>تجميع الموقع في حزمة عند الحاجة.</li><li>نقل الملفات إلى حساب الاستضافة المستهدف.</li>
+<li>تطبيق الإعدادات المطلوبة.</li><li>التحقق من الموقع بعد النشر.</li>
+<li>توفير الوصول أو تسليم الموقع للعميل.</li>
+</ol>
+<p>يبدو أن المنصة تدعم أيضًا تصدير ملفات ZIP.</p>
+<p>آلية النشر الفعلية غير معروفة؛ فقد تعتمد على Hosting API أو FTP/SFTP أو SSH أو نقل الملفات أو طريقة نشر أخرى.</p>
+<p>تم سابقًا حل النطاق <code>mswebmanager.com</code> إلى العنوان <code>65.108.42.25</code> في استعلام DNS قدمه المستخدم. هذه ملاحظة DNS فقط؛ فعنوان IP وحده لا يحدد نظام التشغيل أو خادم الويب أو إصدار PHP أو محرك قاعدة البيانات أو شركة الاستضافة أو طريقة نشر التطبيق.</p>
+</div>
+</section>
+
+<section class="document-card" id="security">
+<h2><span class="section-number">13</span><span class="lang-en">Security and Reliability</span><span class="lang-ar">الأمان والموثوقية</span></h2>
+<div class="lang-en">
+<p>For a platform that manages multiple projects and performs automated website operations, security and reliability are essential.</p>
+<p>The available description mentions CSRF-related protection, which is a positive indication. However, a complete security assessment would require inspecting the implementation.</p>
+</div>
+<div class="lang-ar">
+<p>بالنسبة لمنصة تدير عدة مشاريع وتنفذ عمليات آلية على المواقع، فإن الأمان والموثوقية عنصران أساسيان.</p>
+<p>تشير المعلومات المتاحة إلى وجود حماية مرتبطة بـ CSRF، وهي إشارة إيجابية. ومع ذلك، فإن التقييم الأمني الكامل يتطلب فحص التنفيذ الفعلي.</p>
+</div>
+<div class="table-wrap"><table>
+<tr><th>Area</th><th>Technical Requirement</th></tr>
+<tr><td>Authentication</td><td>Secure sessions and password hashing</td></tr>
+<tr><td>Authorization</td><td>Project-level access control</td></tr>
+<tr><td>CSRF Protection</td><td>Token validation on state-changing requests</td></tr>
+<tr><td>Input Validation</td><td>Server-side validation of all incoming data</td></tr>
+<tr><td>XSS Protection</td><td>Proper output encoding</td></tr>
+<tr><td>File Uploads</td><td>File type, size and content validation</td></tr>
+<tr><td>API Security</td><td>Server-side API credentials and secure communication</td></tr>
+<tr><td>Error Handling</td><td>Controlled error responses without exposing sensitive details</td></tr>
+<tr><td>Logging</td><td>Track important system and project operations</td></tr>
+<tr><td>Backups</td><td>Regular database and file backups</td></tr>
+</table></div>
+<div class="lang-en">
+<p>AI-generated content and external API responses should also be validated before being saved or published.</p>
+</div>
+<div class="lang-ar">
+<p>يجب أيضًا التحقق من المحتوى الذي ينشئه الذكاء الاصطناعي ومن استجابات API الخارجية قبل حفظها أو نشرها.</p>
+</div>
+</section>
+
+<section class="document-card" id="assessment">
+<h2><span class="section-number">14</span><span class="lang-en">Technical Strengths and Potential Limitations</span><span class="lang-ar">نقاط القوة التقنية والتحديات المحتملة</span></h2>
+<div class="lang-en">
+<h3>Apparent Strengths</h3>
+<ol>
+<li><strong>Centralized Production Workflow:</strong> The system appears to manage multiple website-production stages within one platform.</li>
+<li><strong>AI-Assisted Development:</strong> AI is integrated into content, design, and website-production workflows.</li>
+<li><strong>Project-Based Management:</strong> Each website can be managed independently.</li>
+<li><strong>Reusable Functionality:</strong> The Functions Library can reduce repeated development work.</li>
+<li><strong>Learning and Resource Reuse:</strong> Historical production data and shared resources can improve workflow efficiency.</li>
+<li><strong>Asynchronous Operations:</strong> Status monitoring supports long-running operations.</li>
+<li><strong>Publishing and Export:</strong> The system appears to cover deployment and handover processes.</li>
+<li><strong>Revision Capabilities:</strong> Editing and history features support iterative development.</li>
+</ol>
+<h3>Areas Worth Improving</h3>
+<ol>
+<li>Better separation between application logic and API handlers.</li>
+<li>A documented API architecture with consistent response formats.</li>
+<li>More advanced background-job processing.</li>
+<li>Improved AI provider management and model flexibility.</li>
+<li>Better error handling and automated recovery.</li>
+<li>More advanced version comparison and rollback.</li>
+<li>Stronger deployment automation.</li>
+<li>Detailed AI usage, cost, and performance monitoring.</li>
+<li>More advanced responsive design validation.</li>
+<li>Automated website quality and SEO checks.</li>
+</ol>
+</div>
+<div class="lang-ar">
+<h3>نقاط القوة الظاهرة</h3>
+<ol>
+<li><strong>سير إنتاج مركزي:</strong> يبدو أن النظام يدير عدة مراحل من إنتاج المواقع داخل منصة واحدة.</li>
+<li><strong>التطوير المدعوم بالذكاء الاصطناعي:</strong> يتم دمج AI في عمليات المحتوى والتصميم وإنتاج المواقع.</li>
+<li><strong>إدارة قائمة على المشاريع:</strong> يمكن إدارة كل موقع بشكل مستقل.</li>
+<li><strong>الوظائف القابلة لإعادة الاستخدام:</strong> يمكن لمكتبة الوظائف تقليل تكرار العمل البرمجي.</li>
+<li><strong>التعلم وإعادة استخدام الموارد:</strong> يمكن لبيانات الإنتاج السابقة والموارد المشتركة تحسين كفاءة سير العمل.</li>
+<li><strong>العمليات غير المتزامنة:</strong> تدعم متابعة الحالة العمليات طويلة التنفيذ.</li>
+<li><strong>النشر والتصدير:</strong> يبدو أن النظام يغطي عمليات النشر والتسليم.</li>
+<li><strong>إمكانيات المراجعة:</strong> تدعم وظائف التحرير والسجل التطوير التكراري.</li>
+</ol>
+<h3>مجالات تستحق التطوير</h3>
+<ol>
+<li>فصل أفضل بين منطق التطبيق ومعالجات API.</li>
+<li>توثيق معمارية API وتوحيد تنسيقات الاستجابات.</li>
+<li>تطوير معالجة المهام الخلفية.</li>
+<li>تحسين إدارة مزودي AI ومرونة اختيار النماذج.</li>
+<li>تحسين معالجة الأخطاء والاستعادة الآلية.</li>
+<li>تطوير مقارنة الإصدارات وإمكانية الرجوع.</li>
+<li>تعزيز أتمتة النشر.</li>
+<li>توفير مراقبة تفصيلية لاستخدام AI والتكلفة والأداء.</li>
+<li>تطوير التحقق من التصميم المتجاوب.</li>
+<li>إضافة فحوصات آلية لجودة المواقع وSEO.</li>
+</ol>
+</div>
+</section>
+
+<section class="document-card" id="improvements">
+<h2><span class="section-number">15</span><span class="lang-en">Recommended Technical Improvements</span><span class="lang-ar">التحسينات التقنية المقترحة</span></h2>
+<div class="lang-en">
+<p>From my perspective as a Full-Stack Developer specializing in PHP/MySQL and AI Automation, I would focus on the following improvements.</p>
+<h3>15.1 AI Architecture</h3>
+<ul><li>Build a modular AI orchestration layer.</li><li>Support multiple AI providers.</li><li>Allow model selection based on task requirements.</li><li>Separate content generation from design generation.</li><li>Implement prompt versioning.</li><li>Track AI usage, response time, and cost.</li><li>Validate generated output before saving it.</li></ul>
+<h3>15.2 Website Design Engine</h3>
+<ul>
+<li>Modern professional website templates.</li><li>Industry-specific design systems.</li>
+<li>Advanced section and layout generation.</li><li>Responsive design intelligence.</li>
+<li>Consistent typography and spacing systems.</li><li>Better image placement and visual hierarchy.</li>
+<li>Multiple design variations for the same project.</li><li>Global brand settings.</li>
+<li>Reusable design components.</li><li>Automatic mobile and tablet optimization.</li>
+</ul>
+<h3>15.3 Automation Engine</h3>
+<ul><li>Persistent background task management.</li><li>Automatic retry and recovery.</li>
+<li>Task scheduling.</li><li>Progress tracking.</li><li>Workflow dependency management.</li>
+<li>Error notifications.</li><li>Automated quality checks.</li><li>Deployment status monitoring.</li></ul>
+<h3>15.4 Database and Performance</h3>
+<ul><li>Proper relational database design.</li><li>Indexed project and task queries.</li>
+<li>Efficient media storage.</li><li>Structured project versioning.</li>
+<li>Database backup automation.</li><li>Caching for frequently accessed resources.</li></ul>
+<h3>15.5 Publishing Engine</h3>
+<ul><li>Multiple hosting provider support.</li><li>Automated deployment validation.</li>
+<li>Deployment logs.</li><li>Automatic backups before publishing.</li>
+<li>Rollback support.</li><li>Domain and SSL verification.</li>
+<li>Deployment failure recovery.</li></ul>
+</div>
+<div class="lang-ar">
+<p>من وجهة نظري كمطور Full-Stack متخصص في PHP/MySQL وAI Automation، سأركز على التحسينات التالية.</p>
+<h3>15.1 معمارية الذكاء الاصطناعي</h3>
+<ul><li>إنشاء طبقة Modular AI Orchestration.</li><li>دعم عدة مزودي AI.</li><li>إتاحة اختيار النموذج حسب متطلبات المهمة.</li><li>فصل إنشاء المحتوى عن إنشاء التصميم.</li><li>إدارة إصدارات Prompts.</li><li>تتبع الاستخدام وزمن الاستجابة والتكلفة.</li><li>التحقق من المخرجات قبل حفظها.</li></ul>
+<h3>15.2 محرك تصميم المواقع</h3>
+<ul>
+<li>قوالب مواقع احترافية وحديثة.</li><li>أنظمة تصميم متخصصة حسب المجال.</li>
+<li>إنشاء أقسام وتخطيطات متقدمة.</li><li>ذكاء أفضل في التصميم المتجاوب.</li>
+<li>أنظمة متناسقة للخطوط والمسافات.</li><li>تحسين مواضع الصور والتسلسل البصري.</li>
+<li>توفير عدة تصميمات للمشروع نفسه.</li><li>إعدادات موحدة للهوية التجارية.</li>
+<li>مكونات تصميم قابلة لإعادة الاستخدام.</li><li>تحسين تلقائي للموبايل والتابلت.</li>
+</ul>
+<h3>15.3 محرك الأتمتة</h3>
+<ul><li>إدارة دائمة للمهام الخلفية.</li><li>إعادة المحاولة والاستعادة تلقائيًا.</li>
+<li>جدولة المهام.</li><li>متابعة التقدم.</li><li>إدارة اعتماديات سير العمل.</li>
+<li>إشعارات الأخطاء.</li><li>فحوصات جودة آلية.</li><li>متابعة حالة النشر.</li></ul>
+<h3>15.4 قاعدة البيانات والأداء</h3>
+<ul><li>تصميم علائقي صحيح لقاعدة البيانات.</li><li>إضافة Indexes لاستعلامات المشاريع والمهام.</li>
+<li>تخزين فعال للوسائط.</li><li>إدارة منظمة لإصدارات المشاريع.</li>
+<li>أتمتة النسخ الاحتياطي.</li><li>استخدام Caching للموارد كثيرة الاستخدام.</li></ul>
+<h3>15.5 محرك النشر</h3>
+<ul><li>دعم أكثر من مزود استضافة.</li><li>التحقق الآلي قبل النشر.</li>
+<li>سجلات عمليات النشر.</li><li>نسخ احتياطية تلقائية قبل النشر.</li>
+<li>دعم Rollback.</li><li>التحقق من النطاق وSSL.</li>
+<li>استعادة النشر بعد الفشل.</li></ul>
+</div>
+</section>
+
+<section class="document-card" id="conclusion">
+<h2><span class="section-number">16</span><span class="lang-en">Final Technical Assessment</span><span class="lang-ar">التقييم التقني النهائي</span></h2>
+<div class="lang-en">
+<p>Based on the available information, I believe Web Maker is a custom PHP-based website production platform that combines frontend interactions, backend project management, AI-assisted generation, external integrations, reusable functionality, and publishing workflows.</p>
+<p>The most likely operating model is:</p>
+<div class="callout"><strong>Frontend Interface → JavaScript Requests → PHP Application/API → Business Logic → Database and External AI Services → Result Processing → Project Updates → Publishing.</strong></div>
+<p>The platform's most important technical component is the orchestration between these different stages.</p>
+<p>Generating a page is only one part of the process. The real challenge is managing project context, coordinating AI operations, preserving generated results, tracking task execution, maintaining version history, reusing approved functionality, and deploying completed websites reliably.</p>
+<p>From a development perspective, I see Web Maker as a workflow-driven AI automation application rather than a conventional website builder.</p>
+<p>Its long-term potential depends on the flexibility of its AI integration, the reliability of its background processing, the quality of its generated designs, and the ability to manage complex website projects through a consistent and scalable architecture.</p>
+</div>
+<div class="lang-ar">
+<p>بناءً على المعلومات المتاحة، أعتقد أن Web Maker عبارة عن منصة مخصصة لإنتاج المواقع باستخدام PHP، وتجمع بين تفاعلات الواجهة الأمامية وإدارة المشاريع في Backend والإنشاء المدعوم بالذكاء الاصطناعي والتكاملات الخارجية والوظائف القابلة لإعادة الاستخدام وسير عمل النشر.</p>
+<p>نموذج التشغيل الأكثر احتمالًا هو:</p>
+<div class="callout"><strong>Frontend Interface → JavaScript Requests → PHP Application/API → Business Logic → Database and External AI Services → Result Processing → Project Updates → Publishing.</strong></div>
+<p>أهم مكون تقني في المنصة هو التنسيق بين هذه المراحل المختلفة.</p>
+<p>إنشاء الصفحة ليس سوى جزء واحد من العملية. التحدي الحقيقي هو إدارة سياق المشروع وتنسيق عمليات الذكاء الاصطناعي والحفاظ على النتائج المُنشأة وتتبع تنفيذ المهام والحفاظ على سجل الإصدارات وإعادة استخدام الوظائف المعتمدة ونشر المواقع المكتملة بشكل موثوق.</p>
+<p>من منظور التطوير، أرى Web Maker كتطبيق لأتمتة سير العمل باستخدام الذكاء الاصطناعي، وليس مجرد Website Builder تقليدي.</p>
+<p>يعتمد مستقبل المنصة على مرونة تكامل AI وموثوقية معالجة المهام الخلفية وجودة التصميمات المُنشأة والقدرة على إدارة مشاريع المواقع المعقدة من خلال معمارية متسقة وقابلة للتوسع.</p>
+</div>
+</section>
+
+<section class="document-card" id="verification">
+<h2><span class="section-number">17</span><span class="lang-en">Technical Verification Notes</span><span class="lang-ar">ملاحظات التحقق التقني</span></h2>
+<div class="lang-en">
+<p>The following details cannot be confirmed from the available information and should not be presented as established implementation facts:</p>
+</div>
+<div class="lang-ar">
+<p>لا يمكن تأكيد التفاصيل التالية من المعلومات المتاحة، ولذلك لا ينبغي عرضها باعتبارها حقائق مؤكدة عن التنفيذ الفعلي:</p>
+</div>
+<div class="table-wrap"><table>
+<tr><th>Technical Detail</th><th>Current Assessment</th></tr>
+<tr><td>Backend language</td><td>PHP identified</td></tr>
+<tr><td>Frontend technologies</td><td>HTML, CSS and JavaScript identified</td></tr>
+<tr><td>Main JavaScript asset</td><td><code>assets/app.js?v=49</code> identified</td></tr>
+<tr><td>API entry point</td><td><code>api.php</code> identified</td></tr>
+<tr><td>Database engine</td><td>MySQL/MariaDB possible, not confirmed</td></tr>
+<tr><td>AI provider</td><td>Not confirmed</td></tr>
+<tr><td>AI model names</td><td>Not confirmed</td></tr>
+<tr><td>API endpoint inventory</td><td>Not extracted</td></tr>
+<tr><td>Background queue technology</td><td>Not confirmed</td></tr>
+<tr><td>Hosting deployment protocol</td><td>Not confirmed</td></tr>
+<tr><td>External integration domain</td><td><code>v2.msgroupmonitoring.com</code> identified</td></tr>
+<tr><td>cPanel workflow</td><td>Referenced in available workflow information</td></tr>
+<tr><td>CSRF-related protection</td><td>Mentioned in available system description</td></tr>
+</table></div>
+<div class="lang-en">
+<p><strong>Final Note:</strong> This assessment is based on the available application information and observed workflows. A complete source-level reverse-engineering assessment would require the backend source code, API handlers, database configuration, and integration files.</p>
+</div>
+<div class="lang-ar">
+<p><strong>ملاحظة ختامية:</strong> يعتمد هذا التقييم على معلومات التطبيق المتاحة وسير العمل الذي تمت ملاحظته. ويتطلب إجراء Reverse Engineering كامل على مستوى الكود المصدري الاطلاع على ملفات Backend ومعالجات API وإعدادات قاعدة البيانات وملفات التكامل.</p>
+</div>
+</section>
+
+<footer class="footer">
+  <div class="badge">TECHNICAL ASSESSMENT</div>
+  <p class="lang-en">Created by</p>
+  <p class="lang-ar">إعداد</p>
+  <div class="signature">IBRAHIM ELWEKEL</div>
+</footer>
+
+<div class="no-results" id="noResults">No matching content found.</div>
+</main>
+</div>
+
+<script>
+function toggleLanguage(){
+  const arabic=!document.body.classList.contains('show-ar');
+  document.body.classList.toggle('show-ar',arabic);
+  document.documentElement.lang=arabic?'ar':'en';
+  document.documentElement.dir=arabic?'rtl':'ltr';
+  document.body.dir=arabic?'rtl':'ltr';
+  document.getElementById('languageButton').textContent=arabic?'English':'العربية';
+  document.getElementById('search').placeholder=arabic?'ابحث داخل التقرير...':'Search report...';
+  document.getElementById('noResults').textContent=arabic?'لا توجد نتائج مطابقة.':'No matching content found.';
+}
+function toggleTheme(){
+  document.body.classList.toggle('dark');
+  document.getElementById('themeButton').textContent=
+    document.body.classList.contains('dark')?'☀':'☾';
+}
+function toggleMenu(){
+  document.getElementById('sidebar').classList.toggle('open');
+}
+window.addEventListener('scroll',()=>{
+  const total=document.documentElement.scrollHeight-window.innerHeight;
+  const percentage=total>0?(window.scrollY/total)*100:0;
+  document.getElementById('progress').style.width=percentage+'%';
+  let current='';
+  document.querySelectorAll('section[id]').forEach(section=>{
+    if(window.scrollY>=section.offsetTop-140)current=section.id;
+  });
+  document.querySelectorAll('.nav-link').forEach(link=>{
+    link.classList.toggle('active',link.getAttribute('href')==='#'+current);
+  });
+});
+document.querySelectorAll('.nav-link').forEach(link=>{
+  link.addEventListener('click',()=>{
+    document.getElementById('sidebar').classList.remove('open');
+  });
+});
+function searchReport(){
+  const query=document.getElementById('search').value.trim().toLowerCase();
+  const cards=[...document.querySelectorAll('.document-card')];
+  let found=0;
+  cards.forEach(card=>{
+    const visibleText=card.innerText.toLowerCase();
+    const match=!query||visibleText.includes(query);
+    card.style.display=match?'':'none';
+    if(match)found++;
+  });
+  document.querySelector('.hero').style.display=(!query||'web maker technical architecture'.includes(query))?'':'none';
+  document.getElementById('noResults').style.display=found?'none':'block';
+}
+</script>
+</body>
+</html>
